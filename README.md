@@ -1,9 +1,20 @@
-# MUSE LAB — Fase 1 minima
+# MUSE LAB
 
-Piattaforma web personale modulare per iPad: Svelte, Vite, TypeScript, PWA offline, GitHub Pages.
+Piattaforma web personale modulare per iPad: Svelte 5, TypeScript, Vite, PWA offline con Workbox e GitHub Pages.
 
-Moduli: Calcolatore percentuale; Convertitore testo in Markdown.
+## Stato
 
-Aggiungere un modulo: creare una cartella in `src/modules/` e registrarla in `src/core/registry.ts`.
+Fase 1, Passaggio 1 — Base PWA sicura:
 
-Nessun dato personale nel repository. Preferenze e backup restano sul dispositivo/file scelto dall'utente.
+- ambienti Generale e Biblico separati nella shell;
+- strumenti esistenti conservati nell’ambiente Generale;
+- moduli caricati progressivamente;
+- aggiornamenti PWA notificati, rimandabili e mai forzati;
+- versione e build visibili nell’interfaccia;
+- controlli tipi e test eseguiti prima della build.
+
+Moduli attuali: Calcolatore percentuale; Convertitore testo in Markdown.
+
+Aggiungere un modulo: creare una cartella in `src/modules/` e registrarla in `src/core/registry.ts`, dichiarando il suo ambiente.
+
+Nessun dato personale nel repository. Preferenze e backup restano sul dispositivo o nel file scelto dall’utente.
