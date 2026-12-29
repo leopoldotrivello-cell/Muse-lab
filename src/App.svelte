@@ -6,6 +6,8 @@
   import { parseRoute, routeFor } from './core/router';
   import { loadPreferences, makeBackup, parseBackup, savePreferences } from './core/storage';
   import type { Preferences } from './core/types';
+  import LearningWorkspace from './learning/LearningWorkspace.svelte';
+  import { currentProtectionState, type ProtectionState } from './learning/work-protection';
 
   const appVersion = __APP_VERSION__;
   const buildId = __BUILD_ID__;
@@ -27,6 +29,7 @@
   let aggiornamentoInCorso = $state(false);
   let prontoOffline = $state(false);
   let erroreAggiornamento = $state('');
+  let protezione = $state<ProtectionState>(currentProtectionState());
   let applicaAggiornamento: ((reloadPage?: boolean) => Promise<void>) | undefined;
 
   const moduliAmbiente = $derived(modulesForEnvironment(ambiente));
@@ -101,7 +104,7 @@
   }
 
   async function confermaRiavvioAggiornamento() {
-    if (!applicaAggiornamento || aggiornamentoInCorso) return;
+    if (!applicaAggiornamento || aggiornamentoInCorso || protezione.blocked) return;
     aggiornamentoInCorso = true;
     erroreAggiornamento = '';
     try {
@@ -151,10 +154,15 @@
     const gestisciVisibilita = () => {
       if (document.visibilityState === 'visible') aggiornaOnline();
     };
+    const gestisciProtezione = (event: Event) => {
+      protezione = (event as CustomEvent<ProtectionState>).detail;
+      if (protezione.blocked) confermaAggiornamento = false;
+    };
 
     addEventListener('online', aggiornaOnline);
     addEventListener('offline', aggiornaOnline);
     addEventListener('hashchange', aggiornaRoute);
+    addEventListener('muse-lab:protection', gestisciProtezione);
     document.addEventListener('visibilitychange', gestisciVisibilita);
 
     let controlloAggiornamenti: number | undefined;
@@ -186,6 +194,7 @@
       removeEventListener('online', aggiornaOnline);
       removeEventListener('offline', aggiornaOnline);
       removeEventListener('hashchange', aggiornaRoute);
+      removeEventListener('muse-lab:protection', gestisciProtezione);
       document.removeEventListener('visibilitychange', gestisciVisibilita);
       if (controlloAggiornamenti) window.clearInterval(controlloAggiornamenti);
     };
@@ -195,9 +204,9 @@
 <main class={{ dark: prefs.tema === 'scuro' }}>
   <header>
     <div>
-      <p class="eyebrow">PIATTAFORMA PERSONALE · FASE 1</p>
+      <p class="eyebrow">LEARNING ENGINE PERSONALE</p>
       <h1>MUSE LAB</h1>
-      <p class="muted">Studio e strumenti personali, semplici e offline.</p>
+      <p class="muted">Comprensione, memoria, espressione e adattività — locali e offline.</p>
       <p class="version">Versione {appVersion} · build {buildId}</p>
     </div>
 
@@ -243,6 +252,9 @@
           Puoi continuare a lavorare e rimandarlo. MUSE LAB si riavvierà soltanto dopo la tua
           conferma.
         </p>
+        {#if protezione.blocked}
+          <p><strong>Riavvio bloccato:</strong> completa o proteggi prima l’attività in corso ({protezione.reasons.join(', ')}).</p>
+        {/if}
         {#if confermaAggiornamento}
           <p><strong>Confermi il riavvio per applicare l’aggiornamento?</strong></p>
         {/if}
@@ -259,7 +271,7 @@
           >
             Annulla
           </button>
-          <button disabled={aggiornamentoInCorso} onclick={confermaRiavvioAggiornamento}>
+          <button disabled={aggiornamentoInCorso || protezione.blocked} onclick={confermaRiavvioAggiornamento}>
             {aggiornamentoInCorso ? 'Aggiornamento…' : 'Conferma riavvio'}
           </button>
         {:else}
@@ -271,7 +283,7 @@
           >
             Rimanda
           </button>
-          <button onclick={() => (confermaAggiornamento = true)}>Aggiorna ora</button>
+          <button disabled={protezione.blocked} onclick={() => (confermaAggiornamento = true)}>Aggiorna ora</button>
         {/if}
       </div>
     </section>
@@ -301,47 +313,37 @@
     {:else if ComponenteAttivo}
       <ComponenteAttivo />
     {/if}
-  {:else if ambiente === 'biblico'}
-    <section class="panel environment-panel">
-      <p class="eyebrow">AMBIENTE BIBLICO</p>
-      <h2>Separato e pronto per la prima unità verticale</h2>
-      <p>
-        In questo ambiente entreranno soltanto riferimenti provenienti da
-        <strong>JW.ORG</strong> e <strong>WOL</strong>, con provenienza e verifica distinte dalle
-        note personali e dalle elaborazioni.
-      </p>
-      <p class="muted">
-        Gli strumenti dell’ambiente Generale non compaiono qui. Il percorso Fonte → Concetto →
-        Domanda → Prova → Recupero verrà aggiunto nei passaggi successivi approvati.
-      </p>
-    </section>
   {:else}
-    <section class="cards" aria-label="Strumenti dell’ambiente Generale">
-      {#each moduliAmbiente as moduloDisponibile}
-        <button class="card" onclick={() => apri(moduloDisponibile.id)}>
-          <span class="icon">{moduloDisponibile.icona}</span>
-          <small>{moduloDisponibile.categoria}</small>
-          <strong>{moduloDisponibile.nome}</strong>
-          <span>{moduloDisponibile.descrizione}</span>
-          <em>{moduloDisponibile.offline ? 'Disponibile offline' : 'Richiede rete'}</em>
-        </button>
-      {/each}
-    </section>
+    <LearningWorkspace {ambiente} />
 
-    <section class="panel">
-      <h2>Backup preferenze</h2>
-      <p class="muted">Esporta o ripristina tema, ambiente e ultimo modulo usato.</p>
-      <div class="panel-actions">
-        <button onclick={esporta}>Esporta backup JSON</button>
-        <label class="file">
-          Ripristina backup
-          <input type="file" accept="application/json,.json" onchange={importa} />
-        </label>
-      </div>
-      {#if messaggio}
-        <p aria-live="polite">{messaggio}</p>
-      {/if}
-    </section>
+    {#if ambiente === 'generale'}
+      <section class="cards" aria-label="Strumenti dell’ambiente Generale">
+        {#each moduliAmbiente as moduloDisponibile}
+          <button class="card" onclick={() => apri(moduloDisponibile.id)}>
+            <span class="icon">{moduloDisponibile.icona}</span>
+            <small>{moduloDisponibile.categoria}</small>
+            <strong>{moduloDisponibile.nome}</strong>
+            <span>{moduloDisponibile.descrizione}</span>
+            <em>{moduloDisponibile.offline ? 'Disponibile offline' : 'Richiede rete'}</em>
+          </button>
+        {/each}
+      </section>
+
+      <section class="panel">
+        <h2>Backup preferenze</h2>
+        <p class="muted">Esporta o ripristina tema, ambiente e ultimo modulo usato. Il backup completo dei dati di apprendimento è in Knowledge Export.</p>
+        <div class="panel-actions">
+          <button onclick={esporta}>Esporta backup preferenze JSON</button>
+          <label class="file">
+            Ripristina preferenze
+            <input type="file" accept="application/json,.json" onchange={importa} />
+          </label>
+        </div>
+        {#if messaggio}
+          <p aria-live="polite">{messaggio}</p>
+        {/if}
+      </section>
+    {/if}
   {/if}
 
   <footer>

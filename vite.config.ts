@@ -4,7 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const appVersion = process.env.npm_package_version ?? '0.2.0';
+const appVersion = process.env.npm_package_version ?? '1.0.0';
 const buildId = (process.env.GITHUB_SHA ?? 'locale').slice(0, 7);
 
 export default defineConfig({
