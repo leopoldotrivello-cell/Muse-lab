@@ -95,7 +95,12 @@ export function forecastLoad(questions: Question[], days = 14, now = new Date())
     const overdue = offset === 0
       ? questions.filter((question) => Date.parse(question.dueAt) < start.getTime()).length
       : 0;
-    result.push({ date: date.toISOString().slice(0, 10), count: count + overdue, overdue });
+    const localDate = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+    result.push({ date: localDate, count: count + overdue, overdue });
   }
   return result;
 }

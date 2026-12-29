@@ -56,9 +56,18 @@
   let rollbackConfirm = $state(false);
   let operationBusy = $state(false);
 
-  const blankSource = () => ({
-    id: '', titolo: '', riferimento: '', url: '', origine: 'fonte-generale', provenienza: '',
-    statoVerifica: 'da-verificare', notaPersonale: '', consultataIl: new Date().toISOString().slice(0, 10),
+  const todayLocal = () => {
+    const now = new Date();
+    return [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('-');
+  };
+  const blankSource = (amb: Ambiente = ambiente) => ({
+    id: '', titolo: '', riferimento: '', url: '',
+    origine: amb === 'biblico' ? 'riferimento-ufficiale' : 'fonte-generale', provenienza: '',
+    statoVerifica: 'da-verificare', notaPersonale: '', consultataIl: todayLocal(),
     attachmentHash: '', stato: 'bozza', ideaPrincipale: '', puntiChiave: '', domandeAperte: '', incertezze: ''
   });
   const blankConcept = () => ({
@@ -157,6 +166,24 @@
   async function loadAll(amb: Ambiente) {
     loading = true;
     error = '';
+    message = '';
+    search = '';
+    sourceForm = blankSource(amb);
+    conceptForm = blankConcept();
+    questionForm = blankQuestion();
+    answerForm = blankAnswer();
+    evidenceForm = blankEvidence();
+    expressionForm = blankExpression();
+    relationForm = { fromType: 'concetto', fromId: '', toType: 'concetto', toId: '', tipo: 'collegato a', nota: '', verificata: false };
+    aiForm = { titolo: '', contesto: '', risposta: '', notaRevisione: '' };
+    tutorStage = 0;
+    tutorAnswer = '';
+    tutorFeedbackText = '';
+    activeSessionId = '';
+    compareVersionId = '';
+    restoreReport = '';
+    readyOperationId = '';
+    rollbackConfirm = false;
     try {
       await learningRepository.initialize();
       snapshot = await learningRepository.snapshot(amb);
@@ -689,7 +716,7 @@
               origine: (row.origine || 'fonte-generale') as Source['origine'],
               provenienza: row.provenienza || 'Importazione CSV manuale',
               statoVerifica: (row.verifica || 'da-verificare') as Source['statoVerifica'],
-              notaPersonale: row.nota_personale || '', consultataIl: new Date().toISOString().slice(0, 10),
+              notaPersonale: row.nota_personale || '', consultataIl: todayLocal(),
               stato: 'bozza',
               analisi: { ideaPrincipale: '', puntiChiave: '', domandeAperte: '', incertezze: '' }
             });
@@ -738,7 +765,7 @@
               url: block.match(/URL:\s*(\S+)/)?.[1] ?? '',
               origine: 'nota-personale', provenienza: 'Importazione Markdown/Obsidian manuale',
               statoVerifica: 'da-verificare', notaPersonale: body,
-              consultataIl: new Date().toISOString().slice(0, 10), stato: 'bozza',
+              consultataIl: todayLocal(), stato: 'bozza',
               analisi: { ideaPrincipale: '', puntiChiave: '', domandeAperte: '', incertezze: '' }
             });
           } else {
