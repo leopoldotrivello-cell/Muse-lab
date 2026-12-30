@@ -34,3 +34,5 @@ Ogni operazione dichiara l’ambiente. Ricerca, statistiche, raccomandazioni, im
 - Nessun backend, sincronizzazione automatica, integrazione diretta Notion/Obsidian o database vettoriale.
 
 Nessun dato personale nel repository. I dati restano sul dispositivo o nei file esportati dall’utente.
+
+La **Guida all’uso** integrata, disponibile anche offline dal pulsante in alto, spiega percorso iniziale, ambienti, nove moduli, backup, ponte AI, aggiornamenti, routine consigliata e risoluzione dei problemi.

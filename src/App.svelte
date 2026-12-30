@@ -7,6 +7,7 @@
   import { loadPreferences, makeBackup, parseBackup, savePreferences } from './core/storage';
   import type { Preferences } from './core/types';
   import LearningWorkspace from './learning/LearningWorkspace.svelte';
+  import UserGuide from './learning/UserGuide.svelte';
   import { currentProtectionState, type ProtectionState } from './learning/work-protection';
 
   const appVersion = __APP_VERSION__;
@@ -22,6 +23,7 @@
   let erroreModulo = $state('');
   let online = $state(navigator.onLine);
   let messaggio = $state('');
+  let guidaAperta = $state(false);
 
   let aggiornamentoDisponibile = $state(false);
   let aggiornamentoRimandato = $state(false);
@@ -225,6 +227,9 @@
           Aggiornamento disponibile
         </button>
       {/if}
+      <button class="secondary" onclick={() => (guidaAperta = !guidaAperta)}>
+        {guidaAperta ? 'Chiudi guida' : 'Guida all’uso'}
+      </button>
       <button onclick={cambiaTema}>
         {prefs.tema === 'chiaro' ? 'Tema scuro' : 'Tema chiaro'}
       </button>
@@ -297,7 +302,9 @@
     </section>
   {/if}
 
-  {#if modulo}
+  {#if guidaAperta}
+    <UserGuide {ambiente} onClose={() => (guidaAperta = false)} />
+  {:else if modulo}
     <button class="back" onclick={tornaAllaHome}>← Ambiente {nomeAmbiente(ambiente)}</button>
 
     {#if caricamentoModulo}
