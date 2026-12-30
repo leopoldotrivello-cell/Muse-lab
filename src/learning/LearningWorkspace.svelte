@@ -96,6 +96,18 @@
   let expressionForm = $state(blankExpression());
   let relationForm = $state({ fromType: 'concetto', fromId: '', toType: 'concetto', toId: '', tipo: 'collegato a', nota: '', verificata: false });
   let aiForm = $state({ titolo: '', contesto: '', risposta: '', notaRevisione: '' });
+  let demoActive = $state(false);
+  let formsBeforeDemo = $state<{
+    sourceForm: ReturnType<typeof blankSource>;
+    conceptForm: ReturnType<typeof blankConcept>;
+    questionForm: ReturnType<typeof blankQuestion>;
+    answerForm: ReturnType<typeof blankAnswer>;
+    evidenceForm: ReturnType<typeof blankEvidence>;
+    expressionForm: ReturnType<typeof blankExpression>;
+    relationForm: typeof relationForm;
+    aiForm: typeof aiForm;
+    tutorAnswer: string;
+  } | null>(null);
   let tutorStage = $state(0);
   let tutorAnswer = $state('');
   let tutorFeedbackText = $state('');
@@ -144,6 +156,183 @@
     return JSON.parse(JSON.stringify(value)) as T;
   }
 
+  function fillDemoFields() {
+    if (!demoActive) {
+      formsBeforeDemo = clone({
+        sourceForm,
+        conceptForm,
+        questionForm,
+        answerForm,
+        evidenceForm,
+        expressionForm,
+        relationForm,
+        aiForm,
+        tutorAnswer
+      });
+    }
+
+    const biblico = ambiente === 'biblico';
+    sourceForm = {
+      ...blankSource(ambiente),
+      titolo: biblico
+        ? '[Dimostrazione] Titolo della pubblicazione o dell’articolo'
+        : '[Dimostrazione] Come funziona la ripetizione dilazionata',
+      riferimento: biblico
+        ? 'Sostituisci con pubblicazione, capitolo/pagina e paragrafo preciso'
+        : 'Esempio dimostrativo — sostituisci con opera, capitolo e pagina della tua fonte',
+      url: biblico ? 'https://wol.jw.org/' : '',
+      origine: biblico ? 'riferimento-ufficiale' : 'fonte-generale',
+      provenienza: biblico
+        ? 'Dimostrazione: qui indicherai che il riferimento è stato consultato direttamente su WOL o JW.ORG.'
+        : 'Dimostrazione: qui indicherai da dove proviene la fonte e come l’hai ottenuta.',
+      statoVerifica: 'da-verificare',
+      notaPersonale:
+        'Nota personale dimostrativa: questa osservazione è mia e resta distinta dal contenuto della fonte.',
+      stato: 'bozza',
+      ideaPrincipale: biblico
+        ? 'Dimostrazione: scrivi qui, con parole tue, l’idea principale realmente presente nel riferimento consultato.'
+        : 'Ripassare poco prima di dimenticare rende il ricordo più stabile nel tempo.',
+      puntiChiave: biblico
+        ? '1. Primo punto presente nella fonte.\n2. Secondo punto presente nella fonte.\n3. Collegamento da controllare nel testo.'
+        : '1. Il recupero attivo è più efficace della semplice rilettura.\n2. Gli intervalli aumentano quando il recupero riesce.\n3. Gli errori devono essere corretti con un riscontro.',
+      domandeAperte: biblico
+        ? 'Quali riferimenti devo ancora controllare direttamente?'
+        : 'Quale intervallo iniziale è più adatto a questo argomento?',
+      incertezze: biblico
+        ? 'Non ho ancora verificato riferimento preciso e contenuto di sostegno.'
+        : 'L’intervallo migliore varia in base a difficoltà e familiarità.'
+    };
+
+    conceptForm = {
+      ...blankConcept(),
+      titolo: biblico
+        ? '[Dimostrazione] Concetto principale da formulare'
+        : '[Dimostrazione] Recupero attivo',
+      spiegazione: biblico
+        ? 'Spiegazione dimostrativa: riformula il concetto con parole tue senza aggiungere affermazioni non presenti nella fonte.'
+        : 'Il recupero attivo consiste nel provare a ricordare un’informazione prima di rileggerla. Lo sforzo di richiamarla rafforza la memoria e mostra ciò che non è ancora chiaro.',
+      definizione: biblico
+        ? 'Definizione operativa dimostrativa da sostituire dopo la verifica della fonte.'
+        : 'Richiamare un’informazione dalla memoria, senza guardare la risposta, e poi controllare l’esito.',
+      esempi: biblico
+        ? 'Esempio dimostrativo da ricavare soltanto dal riferimento verificato.'
+        : 'Chiudere il libro e spiegare ad alta voce un concetto; rispondere a una domanda prima di controllare la soluzione.',
+      controesempi: biblico
+        ? 'Limite dimostrativo: una deduzione personale non va presentata come contenuto della fonte.'
+        : 'Rileggere passivamente una pagina evidenziata non è recupero attivo.',
+      collegamentiTesto: biblico
+        ? 'Collegamenti e riferimenti da verificare direttamente su WOL/JW.ORG.'
+        : 'Collegato a ripetizione dilazionata, feedback immediato e difficoltà desiderabile.',
+      stato: 'bozza'
+    };
+
+    questionForm = {
+      ...blankQuestion(),
+      testo: biblico
+        ? '[Dimostrazione] Come spiegheresti questo concetto con parole tue, restando fedele al riferimento consultato?'
+        : '[Dimostrazione] Perché provare a ricordare prima di rileggere può rafforzare la memoria?',
+      capacita: 'spiegare',
+      criteri: biblico
+        ? 'La risposta deve restare fedele alla fonte, distinguere contenuto ufficiale e nota personale e indicare il riferimento preciso.'
+        : 'La risposta deve menzionare richiamo dalla memoria, sforzo di recupero, controllo dell’esito e individuazione delle lacune.',
+      indizio: biblico
+        ? 'Pensa prima all’idea principale, poi al riferimento che la sostiene.'
+        : 'Pensa alla differenza tra riconoscere una frase e produrla senza guardarla.',
+      stato: 'bozza'
+    };
+
+    answerForm = {
+      ...blankAnswer(),
+      testo: biblico
+        ? 'Risposta dimostrativa: prima espongo il concetto con parole mie, poi indico il riferimento verificato e separo le mie osservazioni personali.'
+        : 'Provare a ricordare richiede di ricostruire l’informazione senza averla davanti. Questo sforzo rende il ricordo più accessibile e, quando controllo la risposta, vedo subito quali parti erano incomplete o sbagliate.',
+      indizioUsato: false,
+      tipo: 'iniziale'
+    };
+
+    evidenceForm = {
+      ...blankEvidence(),
+      esito: 'parziale',
+      incertezza: 'media',
+      origineValutazione: 'autovalutazione',
+      autoreValutazione: 'Utente — dimostrazione',
+      statoRevisione: 'non-revisionata',
+      nota: 'Valutazione dimostrativa: la risposta contiene gli elementi principali, ma va confrontata con tutti i criteri prima della conferma.',
+      ratingMemoria: 'hard'
+    };
+
+    expressionForm = {
+      ...blankExpression(),
+      tipo: 'spiegazione',
+      titolo: biblico
+        ? '[Dimostrazione] Spiegazione breve da revisionare'
+        : '[Dimostrazione] Perché il recupero attivo funziona',
+      corpo: biblico
+        ? 'Testo dimostrativo: presenta il concetto in modo semplice, cita il riferimento preciso e non aggiungere conclusioni che la fonte non sostiene.'
+        : 'Il recupero attivo funziona perché non ci limitiamo a riconoscere un’informazione: proviamo a produrla dalla memoria. Lo sforzo rende il ricordo più stabile e il controllo successivo corregge gli errori.',
+      criteri:
+        'Chiarezza, ordine logico, fedeltà alle fonti, parole proprie e assenza di affermazioni non sostenute.',
+      stato: 'bozza'
+    };
+
+    relationForm = {
+      fromType: 'concetto',
+      fromId: '',
+      toType: 'fonte',
+      toId: '',
+      tipo: 'sostenuto da',
+      nota: 'Relazione dimostrativa: seleziona concetto e fonte dopo averli salvati, poi verifica la relazione prima di marcarla come verificata.',
+      verificata: false
+    };
+
+    aiForm = {
+      titolo: '[Dimostrazione] Richiesta di revisione controllata',
+      contesto:
+        'Contesto dimostrativo preparato da MUSE LAB. Ambiente dichiarato, fonte e concetto selezionati. La risposta AI dovrà essere importata in quarantena e verificata.',
+      risposta:
+        'Risposta AI dimostrativa in quarantena: non è una fonte e non diventa conoscenza definitiva finché non viene revisionata e confrontata con i riferimenti originali.',
+      notaRevisione:
+        'Nota dimostrativa: controllare affermazioni, riferimenti e differenze rispetto alla fonte prima di accettare o convertire il contenuto.'
+    };
+
+    tutorAnswer = biblico
+      ? 'Risposta dimostrativa al tutor: osservo il riferimento, definisco il concetto, lo collego alla fonte e dichiaro ciò che devo ancora verificare.'
+      : 'Risposta dimostrativa al tutor: il recupero attivo mi obbliga a produrre l’informazione, non soltanto a riconoscerla.';
+    section = 'percorso';
+    demoActive = true;
+    message =
+      'Campi riempiti con un esempio dimostrativo. Non è stato salvato nessun nuovo dato: per provare il percorso salva in ordine fonte, concetto, domanda e risposta.';
+    error = '';
+  }
+
+  function clearDemoFields() {
+    if (formsBeforeDemo) {
+      sourceForm = clone(formsBeforeDemo.sourceForm);
+      conceptForm = clone(formsBeforeDemo.conceptForm);
+      questionForm = clone(formsBeforeDemo.questionForm);
+      answerForm = clone(formsBeforeDemo.answerForm);
+      evidenceForm = clone(formsBeforeDemo.evidenceForm);
+      expressionForm = clone(formsBeforeDemo.expressionForm);
+      relationForm = clone(formsBeforeDemo.relationForm);
+      aiForm = clone(formsBeforeDemo.aiForm);
+      tutorAnswer = formsBeforeDemo.tutorAnswer;
+    } else {
+      sourceForm = blankSource(ambiente);
+      conceptForm = blankConcept();
+      questionForm = blankQuestion();
+      answerForm = blankAnswer();
+      evidenceForm = blankEvidence();
+      expressionForm = blankExpression();
+      relationForm = { fromType: 'concetto', fromId: '', toType: 'concetto', toId: '', tipo: 'collegato a', nota: '', verificata: false };
+      aiForm = { titolo: '', contesto: '', risposta: '', notaRevisione: '' };
+      tutorAnswer = '';
+    }
+    formsBeforeDemo = null;
+    demoActive = false;
+    message = 'Esempio rimosso dai campi e contenuto precedente ripristinato.';
+    error = '';
+  }
+
   const draftTimers = new Map<string, number>();
   function queueDraft(kind: string, payload: Record<string, unknown>) {
     const amb = ambiente;
@@ -176,6 +365,8 @@
     expressionForm = blankExpression();
     relationForm = { fromType: 'concetto', fromId: '', toType: 'concetto', toId: '', tipo: 'collegato a', nota: '', verificata: false };
     aiForm = { titolo: '', contesto: '', risposta: '', notaRevisione: '' };
+    demoActive = false;
+    formsBeforeDemo = null;
     tutorStage = 0;
     tutorAnswer = '';
     tutorFeedbackText = '';
@@ -225,6 +416,8 @@
       answerForm = blankAnswer();
       evidenceForm = blankEvidence();
       expressionForm = blankExpression();
+      demoActive = false;
+      formsBeforeDemo = null;
       readyOperationId = '';
       restoreReport = '';
       void loadAll(amb);
@@ -833,6 +1026,26 @@
       <input bind:value={search} placeholder="Fonte, concetto, domanda…" />
     </label>
   </div>
+
+  <div class="actions-row demo-actions">
+    {#if demoActive}
+      <button onclick={clearDemoFields}>Svuota esempio e ripristina campi</button>
+      <span class="small">Esempio attivo: i contenuti sono dimostrativi e non sono ancora dati salvati.</span>
+    {:else}
+      <button class="secondary" onclick={fillDemoFields}>Riempi campi con esempio</button>
+      <span class="small">Compila i moduli per mostrarti come vanno usati, senza salvare nuovi dati.</span>
+    {/if}
+  </div>
+
+  {#if demoActive}
+    <p class="notice-inline" aria-live="polite">
+      <strong>Dimostrazione attiva.</strong>
+      Scorri Source Manager, Concetto, Domanda e Risposta. Se vuoi provare il salvataggio, premi in
+      ordine <strong>Salva fonte</strong>, <strong>Salva concetto</strong>,
+      <strong>Salva domanda</strong> e <strong>Invia risposta</strong>. Anche Expression Lab,
+      Knowledge Mapper, Socratic Tutor e Ponte AI contengono esempi nei rispettivi campi.
+    </p>
+  {/if}
 
   {#if ambiente === 'biblico'}
     <p class="policy">{avvisoVerificaBiblica}</p>

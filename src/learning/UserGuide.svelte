@@ -11,6 +11,7 @@
       titolo: '1. Inizia da qui: il percorso in 10 minuti',
       parole: 'inizio primo uso fonte concetto domanda risposta prova recupero',
       punti: [
+        'Per vedere subito un esempio completo, premi Riempi campi con esempio: fonte, concetto, domanda, risposta, valutazione, espressione, relazione, tutor e ponte AI vengono compilati senza salvare nuovi dati. Svuota esempio e ripristina campi rimuove la dimostrazione e ripristina il contenuto precedente.',
         'Scegli l’ambiente: Generale per studio e strumenti generali, Biblico per materiale proveniente soltanto da JW.ORG e WOL.',
         'Apri Source Manager · Analysis e salva una fonte con titolo, riferimento preciso e collegamento.',
         'Crea un concetto collegato alla fonte e spiegalo con parole tue.',

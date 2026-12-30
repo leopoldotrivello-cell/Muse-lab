@@ -36,3 +36,5 @@ Ogni operazione dichiara l’ambiente. Ricerca, statistiche, raccomandazioni, im
 Nessun dato personale nel repository. I dati restano sul dispositivo o nei file esportati dall’utente.
 
 La **Guida all’uso** integrata, disponibile anche offline dal pulsante in alto, spiega percorso iniziale, ambienti, nove moduli, backup, ponte AI, aggiornamenti, routine consigliata e risoluzione dei problemi.
+
+Il pulsante **Riempi campi con esempio** compila i moduli con una dimostrazione chiaramente etichettata, senza salvare nuovi dati; **Svuota esempio e ripristina campi** rimuove l’esempio e ripristina il contenuto precedente.
